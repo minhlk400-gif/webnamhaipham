@@ -22,7 +22,7 @@ services:
     environment:
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
     volumes:
-      - ./database:/database:ro
+      - ./database:/database:ro,Z
     entrypoint: ["/bin/bash", "/database/init.sh"]
     depends_on:
       db:
@@ -54,11 +54,12 @@ services:
     build:
       context: ./frontend
     ports:
-      - "8080:80"
+      - "8080:8080"
     depends_on:
       - backend
     restart: unless-stopped
 
 volumes:
   sqlserver-data:
+    name: library-sqlserver-data
   backend-uploads:
