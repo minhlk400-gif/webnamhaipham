@@ -37,21 +37,42 @@ Backend mặc định cung cấp API tại `http://localhost:3000/api`. Khi back
 
 ## Chạy cả ứng dụng bằng Docker
 
-Cần Docker Engine và Docker Compose. Từ thư mục gốc dự án, tạo file cấu hình riêng:
+Cần Docker Compose v2. Tạo `.env` từ file mẫu và đặt mật khẩu SQL Server mạnh (ít nhất 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt) cùng một `JWT_SECRET` ngẫu nhiên dài.
 
-```bash
-cp .env.docker.example .env
-```
+### Windows với Docker Desktop
 
-Sửa `.env`: đặt mật khẩu SQL Server mạnh (ít nhất 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt) cùng một `JWT_SECRET` ngẫu nhiên dài. Sau đó chạy:
+Mở PowerShell tại thư mục gốc dự án:
 
-```bash
+```powershell
+Copy-Item .env.docker.example .env
+notepad .env
 docker compose up --build -d
 ```
 
-Lần đầu Docker sẽ khởi động SQL Server, tạo schema từ các script `library.sql`, `002_merge_additions.sql`, `003_borrow_requests.sql` và `004.sql`, rồi chạy backend và giao diện. Mở **http://localhost:8080**. API chạy ở **http://localhost:3000/api**. Dữ liệu SQL Server và ảnh tải lên được lưu trong Docker volumes.
+### Fedora với Docker Engine hoặc Podman
 
-Xem log bằng `docker compose logs -f`. Dừng ứng dụng bằng `docker compose down`; lệnh này giữ dữ liệu. Để xóa hẳn database và ảnh đã tải lên cùng các volumes, chạy `docker compose down -v`.
+Tạo `.env` rồi mở bằng trình soạn thảo văn bản:
+
+```bash
+cp .env.docker.example .env
+nano .env
+```
+
+Trên Fedora, dùng file override để gắn nhãn SELinux cho thư mục database. Chọn lệnh theo engine đã cài:
+
+```bash
+# Docker Engine
+docker compose -f compose.yaml -f compose.fedora.yaml up --build -d
+
+# Podman
+podman compose -f compose.yaml -f compose.fedora.yaml up --build -d
+```
+
+Mở **http://localhost:8080**. API chạy ở **http://localhost:3000/api**. Dữ liệu SQL Server và ảnh tải lên được lưu trong Docker volumes.
+
+Lần đầu, Compose khởi động SQL Server, tạo schema từ các script `library.sql`, `002_merge_additions.sql`, `003_borrow_requests.sql` và `004.sql`, rồi chạy backend và giao diện.
+
+Xem log, dừng ứng dụng hoặc xóa dữ liệu bằng cách chạy lại cùng lệnh Compose với `logs -f`, `down`, hoặc `down -v` ở cuối. `down` giữ dữ liệu; `down -v` xóa cả database và ảnh tải lên.
 
 SQL Server container của Microsoft yêu cầu máy chủ Linux x86-64. Database được tự khởi tạo khi volume trống; nếu đã có database cũ, cần sao lưu và áp dụng migration phù hợp thay vì chạy lại schema ban đầu.
 

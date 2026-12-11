@@ -22,7 +22,7 @@ services:
     environment:
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
     volumes:
-      - ./database:/database:ro,Z
+      - ./database:/database:ro
     entrypoint: ["/bin/bash", "/database/init.sh"]
     depends_on:
       db:
